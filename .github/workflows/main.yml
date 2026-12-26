@@ -30,8 +30,8 @@ jobs:
 
       - name: Verify Codeless Keyboard PlugIn
         run: |
-          unzip -l build/Release/*.zip | grep -i VoodooPS2Keyboard
-          unzip -p build/Release/*.zip 'VoodooPS2Controller.kext/Contents/PlugIns/VoodooPS2Keyboard.kext/Contents/Info.plist' | plutil -p - | head -20
+          unzip -l build/Products/Release/*.zip | grep -i VoodooPS2Keyboard
+          unzip -p build/Products/Release/*.zip 'VoodooPS2Controller.kext/Contents/PlugIns/VoodooPS2Keyboard.kext/Contents/Info.plist' | plutil -p - | head -20
 
       - name: Upload to Artifacts
         uses: actions/upload-artifact@v4
