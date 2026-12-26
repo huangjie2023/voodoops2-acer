@@ -52,6 +52,9 @@ class ApplePS2KeyboardDevice;
 #define kDisableDevice          "DisableDevice"
 #define kPlatformProfile        "Platform Profile"
 #define kDefault                "Default"
+#ifdef DEBUG
+#define kMergedConfiguration    "Merged Configuration"
+#endif
 
 // ps2rst flags
 #define RESET_CONTROLLER_ON_BOOT    1
