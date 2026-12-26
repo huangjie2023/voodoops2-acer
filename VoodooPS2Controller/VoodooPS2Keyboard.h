@@ -24,7 +24,8 @@
 #define _APPLEPS2KEYBOARD_H
 
 #include <libkern/c++/OSBoolean.h>
-#include "../VoodooPS2Controller/ApplePS2KeyboardDevice.h"
+#include "ApplePS2ToADBMap.h"
+#include "ApplePS2KeyboardDevice.h"
 #include <IOKit/hidsystem/IOHIKeyboard.h>
 
 #include <IOKit/acpi/IOACPIPlatformDevice.h>

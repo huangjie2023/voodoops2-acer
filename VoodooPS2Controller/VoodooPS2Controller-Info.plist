@@ -56,6 +56,55 @@
 			<key>RM,deliverNotifications</key>
 			<true/>
 		</dict>
+		<key>ApplePS2Keyboard</key>
+		<dict>
+			<key>CFBundleIdentifier</key>
+			<string>as.acidanthera.voodoo.driver.PS2Controller</string>
+			<key>IOClass</key>
+			<string>ApplePS2Keyboard</string>
+			<key>IOProviderClass</key>
+			<string>ApplePS2KeyboardDevice</string>
+			<key>Platform Profile</key>
+			<dict>
+				<key>Default</key>
+				<dict>
+					<key>Breakless PS2</key>
+					<array>
+						<string>;Items must be strings in the form of breaklessscan (in hex)</string>
+					</array>
+					<key>Custom ADB Map</key>
+					<array>
+						<string>;Items must be strings in the form of scanfrom=adbto (in hex)</string>
+					</array>
+					<key>Custom PS2 Map</key>
+					<array>
+						<string>;Items must be strings in the form of scanfrom=scanto (in hex)</string>
+						<string>e027=0;disable discrete fnkeys toggle</string>
+						<string>e028=0;disable discrete trackpad toggle</string>
+					</array>
+					<key>HIDF12EjectDelay</key>
+					<integer>250</integer>
+					<key>LogScanCodes</key>
+					<integer>0</integer>
+					<key>Make Application key into Apple Fn key</key>
+					<false/>
+					<key>Make Application key into right windows</key>
+					<true/>
+					<key>Make right modifier keys into Hangul and Hanja</key>
+					<false/>
+					<key>SleepPressTime</key>
+					<integer>0</integer>
+					<key>Swap capslock and left control</key>
+					<false/>
+					<key>Swap command and option</key>
+					<false/>
+					<key>Use ISO layout keyboard</key>
+					<false/>
+					<key>alt_handler_id</key>
+					<integer>3</integer>
+				</dict>
+			</dict>
+		</dict>
 	</dict>
 	<key>OSBundleCompatibleVersion</key>
 	<string>${MODULE_VERSION}</string>
@@ -63,6 +112,8 @@
 	<dict>
 		<key>com.apple.iokit.IOACPIFamily</key>
 		<string>1.0.0d1</string>
+		<key>com.apple.iokit.IOHIDFamily</key>
+		<string>1.0.0b1</string>
 		<key>com.apple.kpi.bsd</key>
 		<string>8.0.0</string>
 		<key>com.apple.kpi.iokit</key>
