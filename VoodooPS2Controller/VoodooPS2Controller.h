@@ -78,6 +78,8 @@ class EXPORT ApplePS2Controller : public IOService
 
 private:
   IOWorkLoop *             _workLoop {nullptr};
+  IOCommandGate*           _cmdGate {nullptr};
+  IOInterruptEventSource * _interruptSourceQueue {nullptr};
   queue_head_t             _requestQueue {nullptr};
   IOLock*                  _requestQueueLock {nullptr};
   IOLock*                  _cmdbyteLock {nullptr};

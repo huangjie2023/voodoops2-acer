@@ -1616,7 +1616,7 @@ bool ApplePS2Keyboard::dispatchKeyboardEventWithPacket(const UInt8* packet)
         return true;
     }
 
-    if (keyCode && !info.eatKey)
+    if (keyCode && !eatKey)
     {
         // dispatch to HID system
         if (goingDown || !(_PS2flags[keyCodeRaw] & kBreaklessKey))
