@@ -57,14 +57,37 @@ bool AppleACPIPS2Nub::start(IOService *provider)
     m_interruptSpecifiers = NULL;
 
     setName("ps2controller");
-    registerService();
+
+    // With ApplePS2Controller merged into this kext, a synchronous registerService()
+    // here re-enters ApplePS2Controller::start() inside AppleACPIPS2Nub::start(),
+    // stalling the IOKit match chain and blocking VoodooGPIOIceLakeLP during boot.
+    // Defer until start() has returned.
+    _serviceRegisterThreadCall = thread_call_allocate(registerServiceCallout, this);
+    if (!_serviceRegisterThreadCall)
+        return false;
+    thread_call_enter(_serviceRegisterThreadCall);
     return true;
 }
 
 void AppleACPIPS2Nub::stop(IOService *provider)
 {
+    if (_serviceRegisterThreadCall)
+    {
+        thread_call_cancel_wait(_serviceRegisterThreadCall);
+        thread_call_free(_serviceRegisterThreadCall);
+        _serviceRegisterThreadCall = 0;
+    }
+
     PMstop();
     return super::stop(provider);
+}
+
+void AppleACPIPS2Nub::registerServiceCallout(thread_call_param_t param0,
+                                             thread_call_param_t param1)
+{
+    AppleACPIPS2Nub *me = OSDynamicCast(AppleACPIPS2Nub, (OSObject *) param0);
+    if (me)
+        me->registerService();
 }
 
 void AppleACPIPS2Nub::mergeInterruptProperties(IOService *pnpProvider, long)

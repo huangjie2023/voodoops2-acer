@@ -41,6 +41,10 @@ class EXPORT AppleACPIPS2Nub: public IOPlatformDevice
 private:
     OSArray *m_interruptControllers;
     OSArray *m_interruptSpecifiers;
+    thread_call_t _serviceRegisterThreadCall {0};
+
+    static void registerServiceCallout(thread_call_param_t param0,
+                                       thread_call_param_t param1);
 
     enum LegacyInterrupts
     {
