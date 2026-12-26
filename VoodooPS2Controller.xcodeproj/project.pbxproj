@@ -120,6 +120,7 @@
 				A30000000000000000000003 /* Sources */,
 				A30000000000000000000001 /* Frameworks */,
 				A30000000000000000000002 /* Headers */,
+				A30000000000000000000005 /* CodelessKeyboardPlugIn */,
 				A30000000000000000000004 /* Archive */,
 			);
 			buildRules = (
@@ -159,6 +160,24 @@
 /* End PBXProject section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		A30000000000000000000005 /* CodelessKeyboardPlugIn */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = CodelessKeyboardPlugIn;
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\nPLUG=\"${TARGET_BUILD_DIR}/${FULL_PRODUCT_NAME}/Contents/PlugIns/VoodooPS2Keyboard.kext/Contents\"\nmkdir -p \"$PLUG\"\ncp \"${SRCROOT}/VoodooPS2Keyboard/VoodooPS2Keyboard-Info.plist\" \"$PLUG/Info.plist\"\nplutil -lint \"$PLUG/Info.plist\"\n";
+		};
 		A30000000000000000000004 /* Archive */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
