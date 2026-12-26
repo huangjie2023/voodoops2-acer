@@ -94,6 +94,7 @@ private:
   ApplePS2Device *         _devices [kPS2NubsCount] {nullptr};
 
   thread_call_t            _powerChangeThreadCall {0};
+  thread_call_t            _nubRegisterThreadCall {0};
   UInt32                   _currentPowerState {kPS2PowerStateNormal};
   bool                     _hardwareOffline {false};
   bool                     _suppressTimeout {false};
@@ -121,6 +122,8 @@ private:
 
   static void setPowerStateCallout(thread_call_param_t param0,
                                    thread_call_param_t param1);
+  static void registerNubCallout(thread_call_param_t param0,
+                                 thread_call_param_t param1);
   static IOReturn setPowerStateAction(OSObject * target,
                                       void * arg0, void * arg1,
                                       void * arg2, void * arg3);

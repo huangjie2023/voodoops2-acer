@@ -248,8 +248,16 @@ bool ApplePS2Controller::start(IOService * provider)
     goto fail;
   }
 
-  _devices[kPS2KbdIdx]->registerService();
   registerService();
+
+  // With ApplePS2Keyboard merged into this kext, IOKit matches the keyboard
+  // nub synchronously inside registerService(). Defer nub registration until
+  // start() has returned so the match cannot re-enter ApplePS2Controller::start()
+  // and stall boot.
+  _nubRegisterThreadCall = thread_call_allocate(registerNubCallout, this);
+  if (!_nubRegisterThreadCall)
+    goto fail;
+  thread_call_enter(_nubRegisterThreadCall);
 
   return true;
 
@@ -263,6 +271,13 @@ fail:
 void ApplePS2Controller::stop(IOService * provider)
 {
   assert(!_interruptInstalledKeyboard);
+
+  if (_nubRegisterThreadCall)
+  {
+    thread_call_cancel_wait(_nubRegisterThreadCall);
+    thread_call_free(_nubRegisterThreadCall);
+    _nubRegisterThreadCall = 0;
+  }
 
   for (size_t i = 0; i < kPS2NubsCount; i++) {
     OSSafeReleaseNULL(_devices[i]);
@@ -677,6 +692,17 @@ IOReturn ApplePS2Controller::setPowerState( unsigned long powerStateOrdinal,
     release();
   }
   return 5000000;  // 5 seconds before acknowledgement timeout
+}
+
+void ApplePS2Controller::registerNubCallout( thread_call_param_t param0,
+                                             thread_call_param_t param1 )
+{
+  ApplePS2Controller * me = OSDynamicCast(ApplePS2Controller, (OSObject *) param0);
+  if (!me)
+    return;
+
+  if (me->_devices[kPS2KbdIdx])
+    me->_devices[kPS2KbdIdx]->registerService();
 }
 
 void ApplePS2Controller::setPowerStateCallout( thread_call_param_t param0,
