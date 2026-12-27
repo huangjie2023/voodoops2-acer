@@ -52,6 +52,9 @@ class ApplePS2KeyboardDevice;
 #define kDisableDevice          "DisableDevice"
 #define kPlatformProfile        "Platform Profile"
 #define kDefault                "Default"
+#ifdef DEBUG
+#define kMergedConfiguration    "Merged Configuration"
+#endif
 
 // ps2rst flags
 #define RESET_CONTROLLER_ON_BOOT    1
@@ -78,6 +81,8 @@ class EXPORT ApplePS2Controller : public IOService
 
 private:
   IOWorkLoop *             _workLoop {nullptr};
+  IOCommandGate*           _cmdGate {nullptr};
+  IOInterruptEventSource * _interruptSourceQueue {nullptr};
   queue_head_t             _requestQueue {nullptr};
   IOLock*                  _requestQueueLock {nullptr};
   IOLock*                  _cmdbyteLock {nullptr};
