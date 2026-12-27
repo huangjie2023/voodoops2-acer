@@ -16,6 +16,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
+          path: repo
+      - uses: actions/checkout@v5
+        with:
           repository: acidanthera/VoodooPS2
           path: src
       - uses: actions/checkout@v5
@@ -23,7 +26,7 @@ jobs:
           repository: acidanthera/MacKernelSDK
           path: src/MacKernelSDK
       - name: Fetch merge script
-        run: cp merge_official.py src/merge_official.py
+        run: cp repo/merge_official.py src/merge_official.py
       - name: Apply official merge patch
         working-directory: src
         run: python3 merge_official.py
