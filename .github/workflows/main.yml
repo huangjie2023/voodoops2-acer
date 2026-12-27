@@ -11,6 +11,8 @@ jobs:
   build:
     name: Build Official 2.3.8 on SDK 26.5
     runs-on: macos-latest
+    env:
+      JOB_TYPE: BUILD
     steps:
       - uses: actions/checkout@v5
         with:
