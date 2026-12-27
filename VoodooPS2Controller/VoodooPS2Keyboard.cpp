@@ -209,6 +209,7 @@ bool ApplePS2Keyboard::init(OSDictionary * dict)
 
 ApplePS2Keyboard* ApplePS2Keyboard::probe(IOService * provider, SInt32 * score)
 {
+    IOLog("PS2TRACE: Keyboard::probe enter\n");
     DEBUG_LOG("ApplePS2Keyboard::probe entered...\n");
 
     //
@@ -313,6 +314,7 @@ ApplePS2Keyboard* ApplePS2Keyboard::probe(IOService * provider, SInt32 * score)
 
 bool ApplePS2Keyboard::start(IOService * provider)
 {
+    IOLog("PS2TRACE: Keyboard::start enter\n");
     DEBUG_LOG("ApplePS2Keyboard::start entered...\n");
 
     //
@@ -353,7 +355,9 @@ bool ApplePS2Keyboard::start(IOService * provider)
     
     // get IOACPIPlatformDevice for Device (PS2K)
     //REVIEW: should really look at the parent chain for IOACPIPlatformDevice instead.
+    IOLog("PS2TRACE: Keyboard::start before fromPath\n");
     _provider = (IOACPIPlatformDevice*)IORegistryEntry::fromPath("IOService:/AppleACPIPlatformExpert/PS2K");
+    IOLog("PS2TRACE: Keyboard::start after fromPath, _provider=%p\n", _provider);
 
     //
     // get keyboard backlight levels for ACPI based backlight keys
@@ -415,6 +419,7 @@ bool ApplePS2Keyboard::start(IOService * provider)
     // Lock the controller during initialization
     //
     
+    IOLog("PS2TRACE: Keyboard::start before lock/initKeyboard\n");
     _device->lock();
     
     //
@@ -422,6 +427,7 @@ bool ApplePS2Keyboard::start(IOService * provider)
     //
 
     initKeyboard();
+    IOLog("PS2TRACE: Keyboard::start after initKeyboard\n");
     
     //
     // Set NumLock State to On (if specified).
@@ -442,10 +448,12 @@ bool ApplePS2Keyboard::start(IOService * provider)
     // Install our driver's interrupt handler, for asynchronous data delivery.
     //
 
+    IOLog("PS2TRACE: Keyboard::start before installInterruptAction\n");
     _device->installInterruptAction(this,
         OSMemberFunctionCast(PS2InterruptAction, this, &ApplePS2Keyboard::interruptOccurred),
         OSMemberFunctionCast(PS2PacketAction,this,&ApplePS2Keyboard::packetReady));
     _interruptHandlerInstalled = true;
+    IOLog("PS2TRACE: Keyboard::start after installInterruptAction\n");
 
     // now safe to allow other threads
     _device->unlock();
@@ -463,6 +471,7 @@ bool ApplePS2Keyboard::start(IOService * provider)
     //
     //setProperty(kDeliverNotifications, true);
 
+    IOLog("PS2TRACE: Keyboard::start leave\n");
     DEBUG_LOG("ApplePS2Keyboard::start leaving.\n");
     
     return true;

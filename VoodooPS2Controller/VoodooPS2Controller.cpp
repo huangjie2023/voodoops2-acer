@@ -105,6 +105,7 @@ bool ApplePS2Controller::init(OSDictionary* dict)
 
 ApplePS2Controller* ApplePS2Controller::probe(IOService* provider, SInt32* probeScore)
 {
+    IOLog("PS2TRACE: Controller::probe enter\n");
     if (!super::probe(provider, probeScore))
         return 0;
 
@@ -205,6 +206,7 @@ void ApplePS2Controller::flushDataPort()
 
 bool ApplePS2Controller::start(IOService * provider)
 {
+  IOLog("PS2TRACE: Controller::start enter\n");
   if (!super::start(provider))
       return false;
 
@@ -239,6 +241,7 @@ bool ApplePS2Controller::start(IOService * provider)
   provider->joinPMtree(this);
 
   // Create the single keyboard nub.
+  IOLog("PS2TRACE: Controller::start before kbd nub alloc\n");
   _devices[kPS2KbdIdx] = OSTypeAlloc(ApplePS2KeyboardDevice);
   if ( !_devices[kPS2KbdIdx]                    ||
        !_devices[kPS2KbdIdx]->init(kPS2KbdIdx)  ||
@@ -248,12 +251,10 @@ bool ApplePS2Controller::start(IOService * provider)
     goto fail;
   }
 
-  // Both registrations must be asynchronous: with all three PS2 personalities
-  // in one kext there is no cross-kext load barrier to stall matching, so a
-  // synchronous registerService() would re-enter ApplePS2Keyboard::start() on
-  // this thread and block VoodooGPIOIceLakeLP during boot.
+  IOLog("PS2TRACE: Controller::start before registerService\n");
   _devices[kPS2KbdIdx]->registerService(kIOServiceAsynchronous);
   registerService(kIOServiceAsynchronous);
+  IOLog("PS2TRACE: Controller::start leave\n");
 
   return true;
 
