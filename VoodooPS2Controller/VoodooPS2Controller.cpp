@@ -248,8 +248,12 @@ bool ApplePS2Controller::start(IOService * provider)
     goto fail;
   }
 
-  _devices[kPS2KbdIdx]->registerService();
-  registerService();
+  // Both registrations must be asynchronous: with all three PS2 personalities
+  // in one kext there is no cross-kext load barrier to stall matching, so a
+  // synchronous registerService() would re-enter ApplePS2Keyboard::start() on
+  // this thread and block VoodooGPIOIceLakeLP during boot.
+  _devices[kPS2KbdIdx]->registerService(kIOServiceAsynchronous);
+  registerService(kIOServiceAsynchronous);
 
   return true;
 

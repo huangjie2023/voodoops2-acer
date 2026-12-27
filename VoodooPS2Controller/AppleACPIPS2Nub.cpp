@@ -57,7 +57,11 @@ bool AppleACPIPS2Nub::start(IOService *provider)
     m_interruptSpecifiers = NULL;
 
     setName("ps2controller");
-    registerService();
+    // Force IOKit to queue matching on _IOServiceJob instead of inheriting
+    // kIOServiceSynchronousState from the ACPI provider chain, which would
+    // re-enter ApplePS2Controller::start()/ApplePS2Keyboard::start() inside
+    // this start() call and stall the boot match chain.
+    registerService(kIOServiceAsynchronous);
     return true;
 }
 
