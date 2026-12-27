@@ -2,46 +2,35 @@ name: CI
 
 on:
   push:
-  pull_request:
   workflow_dispatch:
-  release:
-    types: [published]
 
 env:
   PROJECT_TYPE: KEXT
 
 jobs:
   build:
-    name: Build
+    name: Build Official 2.3.8 on SDK 26.5
     runs-on: macos-latest
-    env:
-      JOB_TYPE: BUILD
     steps:
       - uses: actions/checkout@v5
+        with:
+          repository: acidanthera/VoodooPS2
+          path: src
       - uses: actions/checkout@v5
         with:
           repository: acidanthera/MacKernelSDK
-          path: MacKernelSDK
+          path: src/MacKernelSDK
       - name: CI Bootstrap
+        working-directory: src
         run: |
           src=$(/usr/bin/curl -Lfs https://raw.githubusercontent.com/acidanthera/ocbuild/master/ci-bootstrap.sh) && eval "$src" || exit 1
       - name: VoodooInput Bootstrap
+        working-directory: src
         run: |
           src=$(/usr/bin/curl -Lfs https://raw.githubusercontent.com/acidanthera/VoodooInput/master/VoodooInput/Scripts/bootstrap.sh) && eval "$src" || exit 1
-
-      - run: xcodebuild -jobs 1 -configuration Debug
       - run: xcodebuild -jobs 1 -configuration Release
-
-      - name: Upload to Artifacts
-        uses: actions/upload-artifact@v4
+        working-directory: src
+      - uses: actions/upload-artifact@v4
         with:
-          name: Artifacts
-          path: build/*/*/*.zip
-      - name: Upload to Release
-        if: github.event_name == 'release'
-        uses: svenstaro/upload-release-action@81c65b7cd4de9b2570615ce3aad67a41de5b1a13
-        with:
-          repo_token: ${{ secrets.GITHUB_TOKEN }}
-          file: build/*/*/*.zip
-          tag: ${{ github.ref }}
-          file_glob: true
+          name: Official265
+          path: src/build/*/*/*.zip
