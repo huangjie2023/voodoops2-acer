@@ -1,0 +1,35 @@
+name: Official 2.3.8 SDK 26.5 control
+
+on:
+  workflow_dispatch:
+
+env:
+  PROJECT_TYPE: KEXT
+
+jobs:
+  build:
+    name: Build Official
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: acidanthera/VoodooPS2
+          path: src
+      - uses: actions/checkout@v5
+        with:
+          repository: acidanthera/MacKernelSDK
+          path: src/MacKernelSDK
+      - name: CI Bootstrap
+        working-directory: src
+        run: |
+          src=$(/usr/bin/curl -Lfs https://raw.githubusercontent.com/acidanthera/ocbuild/master/ci-bootstrap.sh) && eval "$src" || exit 1
+      - name: VoodooInput Bootstrap
+        working-directory: src
+        run: |
+          src=$(/usr/bin/curl -Lfs https://raw.githubusercontent.com/acidanthera/VoodooInput/master/VoodooInput/Scripts/bootstrap.sh) && eval "$src" || exit 1
+      - run: xcodebuild -jobs 1 -configuration Release
+        working-directory: src
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Official265
+          path: src/build/*/*/*.zip
