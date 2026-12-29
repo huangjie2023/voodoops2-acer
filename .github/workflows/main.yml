@@ -9,7 +9,7 @@ env:
 
 jobs:
   build:
-    name: Build Official 2.3.8 Merged
+    name: Build Official 2.3.8 Merged NoLog
     runs-on: macos-latest
     env:
       JOB_TYPE: BUILD
@@ -25,11 +25,16 @@ jobs:
         with:
           repository: acidanthera/MacKernelSDK
           path: src/MacKernelSDK
-      - name: Fetch merge script
-        run: cp repo/merge_official.py src/merge_official.py
+      - name: Fetch patches
+        run: |
+          cp repo/merge_official.py src/merge_official.py
+          cp repo/strip_logs.py src/strip_logs.py
       - name: Apply official merge patch
         working-directory: src
         run: python3 merge_official.py
+      - name: Strip all IOLog calls
+        working-directory: src
+        run: python3 strip_logs.py
       - name: CI Bootstrap
         working-directory: src
         run: |
@@ -42,5 +47,5 @@ jobs:
         working-directory: src
       - uses: actions/upload-artifact@v4
         with:
-          name: OfficialMerged
+          name: OfficialMergedNoLog
           path: src/build/*/*/*.zip
